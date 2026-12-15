@@ -121,3 +121,9 @@ Quando o percentual indicar UP mas a bandeira não for detectada no plano de des
 - **Mês fora do padrão**: na tabela de meses, o mês com Total mais de 30% longe da mediana é destacado como possível pró-rata (setembro: −65,43%).
 - Nova coluna "Sem desconto" em Meses analisados.
 - O Valor real e as regras de faixa não mudaram.
+
+## Versão 0.8.2 — foco no que foi contratado fora do modelo
+
+- A aba Fatura passa a mostrar **só os planos e serviços contratados além do modelo**: tira INTERNET MOVEL 10GB EMP 4G, INTERNET BOX 100GB EMP 4G, o DESC 24 MESES e os serviços obrigatórios. Itens de R$ 0,00 não entram.
+- Lista separada em Plano (SMART EMPRESAS) e Serviço, com quantidade e valor. A soma é o valor real da fatura (agosto: 11 itens, R$ 391,66).
+- O que foi retirado fica num bloco recolhido. A composição por grupo e o alerta de desconto (0.8.1) saíram da tela.

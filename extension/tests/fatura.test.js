@@ -73,3 +73,28 @@ test("setembro sai como mês fora do padrão (pró-rata)", () => {
   assert.equal(fora[0].mes, "Setembro");
   assert.equal(fora[0].variacaoPct, -65.43);
 });
+
+test("contratados fora do modelo: agosto", () => {
+  const r = F.calcularFatura(F.parseFaturaText(ler("agosto.txt")));
+  assert.deepEqual(r.contratados.map(i => [i.tipo, i.nome, i.valor]), [
+    ["Plano", "SMART EMPRESAS 0.5GB MAS", 132.23],
+    ["Plano", "SMART EMPRESAS 30GB MAS", 82.66],
+    ["Plano", "SMART EMPRESAS 3GB MAS", 27.62],
+    ["Plano", "SMART EMPRESAS 6GB MAS", 26.25],
+    ["Serviço", "SKEELO V8", 39.68],
+    ["Serviço", "SKEELO V1", 33.74],
+    ["Serviço", "SKEELO V10", 25.78],
+    ["Serviço", "SERVICO GESTAO DADOS", 13],
+    ["Serviço", "SKEELO V4", 7.5],
+    ["Serviço", "VIVO GESTÃO DISPOSITIVO AVANÇADO", 1.6],
+    ["Serviço", "VIVO NEWS PLUS", 1.6]
+  ]);
+  assert.equal(r.totalContratados, 391.66);
+  assert.equal(r.totalContratados, r.valorReal);
+});
+
+test("contratados: setembro soma o valor real", () => {
+  const r = F.calcularFatura(F.parseFaturaText(ler("setembro.txt")));
+  assert.equal(r.totalContratados, 156.52);
+  assert.equal(r.contratados.length, 11);
+});

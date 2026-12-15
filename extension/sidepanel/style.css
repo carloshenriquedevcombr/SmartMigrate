@@ -287,3 +287,6 @@ tfoot td, .order-total td {
 .alerts div { margin: 4px 0; }
 .alerts[hidden] { display: none; }
 tbody tr.row-outlier td { color: var(--warning); font-style: italic; }
+tbody tr.row-plano td:first-child { color: var(--vivo-purple); font-weight: 700; }
+.retirados { margin-top: 14px; }
+.retirados summary { cursor: pointer; color: var(--vivo-purple); font-weight: 700; font-size: 12px; margin-bottom: 8px; }

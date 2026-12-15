@@ -57,33 +57,28 @@
     const ordem = F.MESES_EXIBICAO;
     const itens = [...historico.meses.values()].sort((a, b) => ordem.indexOf(a.mes) - ordem.indexOf(b.mes));
     if (!itens.length) {
-      body.append(emptyRow(6, "Troque o Mês Referência no portal para comparar meses."));
+      body.append(emptyRow(4, "Troque o Mês Referência no portal para comparar meses."));
       return [];
     }
     const fora = new Map(F.mesesForaDoPadrao(itens).map(f => [f.mes, f]));
-    itens.forEach(r => body.append(row([r.mes, F.formatBRL(r.total), F.formatBRL(r.totalSemDesconto), F.formatBRL(r.internetLiquida), F.formatBRL(r.totalServicosObrigatorios), F.formatBRL(r.valorReal)], fora.has(r.mes) ? "row-outlier" : "")));
+    itens.forEach(r => body.append(row([r.mes, F.formatBRL(r.total), F.formatBRL(r.totalContratados), String(r.contratados.length)], fora.has(r.mes) ? "row-outlier" : "")));
     return [...fora.values()].map(f =>
-      `${f.mes} está ${Math.abs(f.variacaoPct).toLocaleString("pt-BR")}% ${f.variacaoPct < 0 ? "abaixo" : "acima"} da mediana dos meses lidos (${F.formatBRL(f.mediana)}). Pode ser fatura proporcional (pró-rata); evite usar esse mês como base.`);
+      `${f.mes} está ${Math.abs(f.variacaoPct).toLocaleString("pt-BR")}% ${f.variacaoPct < 0 ? "abaixo" : "acima"} da mediana dos meses lidos (${F.formatBRL(f.mediana)}). Pode ser fatura proporcional (pró-rata).`);
   }
 
   function renderFatura(data) {
     const fatura = F.parseFaturaText(data?.texto || "");
     const r = F.calcularFatura(fatura);
 
-    $("faturaResumo").replaceChildren();
-    $("faturaObrig").replaceChildren();
-    $("faturaObrigFoot").replaceChildren();
-    $("faturaWarnings").replaceChildren();
-    $("faturaAlertas").replaceChildren();
-    $("faturaGrupos").replaceChildren();
+    ["faturaResumo", "faturaContr", "faturaContrFoot", "faturaRet", "faturaWarnings", "faturaAlertas"].forEach(id => $(id).replaceChildren());
     $("faturaMes").textContent = r.mes ? `· ${r.mes}` : "";
-    $("faturaObrigCount").textContent = "";
+    $("faturaContrCount").textContent = "";
+    $("faturaRetTotal").textContent = "";
 
     if (!fatura.encontrada) {
       $("faturaStatus").textContent = fatura.avisos[0];
       $("faturaResumo").append(Object.assign(document.createElement("p"), { className: "muted", textContent: "Nenhuma fatura lida." }));
-      $("faturaObrig").append(emptyRow(3, "Aguardando leitura."));
-      $("faturaGrupos").append(emptyRow(4, "Aguardando leitura."));
+      $("faturaContr").append(emptyRow(4, "Aguardando leitura."));
       $("faturaAlertas").hidden = true;
       $("faturaWarnings").hidden = true;
       return;
@@ -95,32 +90,30 @@
     if (cnpj !== historico.cnpj) { historico.cnpj = cnpj; historico.meses.clear(); }
     if (r.mes && r.total !== null) historico.meses.set(r.mes, r);
 
-    [
-      ["Total da fatura", F.formatBRL(r.total)],
-      ["Internet (10GB + Box 100GB)", F.formatBRL(r.internetBruta)],
-      ["Desc. 24 meses internet", F.formatBRL(r.descontoInternet)],
-      ["Internet líquida", F.formatBRL(r.internetLiquida)],
-      ["Fatura sem internet", F.formatBRL(r.baseSemInternet)],
-      ["Serviços obrigatórios", F.formatBRL(r.totalServicosObrigatorios)]
-    ].forEach(([l, v]) => $("faturaResumo").append(metric(l, v)));
-    $("faturaResumo").append(metric("Valor real da fatura", F.formatBRL(r.valorReal), true));
+    const planos = r.contratados.filter(i => i.tipo === "Plano");
+    const servicos = r.contratados.filter(i => i.tipo !== "Plano");
+    const soma = lista => lista.reduce((acc, i) => acc + i.valor, 0);
+    $("faturaResumo").append(
+      metric("Total da fatura", F.formatBRL(r.total)),
+      metric("Retirado (internet + obrigatórios)", F.formatBRL(r.total === null ? null : r.total - r.totalContratados)),
+      metric(`Planos (${planos.reduce((a, i) => a + i.qtd, 0)} acessos)`, F.formatBRL(soma(planos))),
+      metric(`Serviços (${servicos.length} itens)`, F.formatBRL(soma(servicos))),
+      metric("Contratado fora do modelo", F.formatBRL(r.totalContratados), true)
+    );
 
-    $("faturaObrigCount").textContent = `(${r.servicosObrigatorios.length} itens)`;
-    if (!r.servicosObrigatorios.length) {
-      $("faturaObrig").append(emptyRow(3, "Nenhum serviço obrigatório nesta fatura."));
+    $("faturaContrCount").textContent = `(${r.contratados.length} itens)`;
+    if (!r.contratados.length) {
+      $("faturaContr").append(emptyRow(4, "Nada contratado além do modelo neste mês."));
     } else {
-      r.servicosObrigatorios.forEach(i => $("faturaObrig").append(row([i.nome, String(i.qtd), F.formatBRL(i.valor)])));
-      $("faturaObrigFoot").append(row(["Total", "", F.formatBRL(r.totalServicosObrigatorios)], "order-total"));
+      r.contratados.forEach(i => $("faturaContr").append(row([i.tipo, i.nome, String(i.qtd), F.formatBRL(i.valor)], i.tipo === "Plano" ? "row-plano" : "")));
+      $("faturaContrFoot").append(row(["Total", "", "", F.formatBRL(r.totalContratados)], "order-total"));
     }
 
-    r.grupos.forEach(g => {
-      const pct = r.total ? `${(g.valor / r.total * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%` : "—";
-      $("faturaGrupos").append(row([g.rotulo, String(g.qtd), F.formatBRL(g.valor), pct]));
-    });
-    $("faturaGrupos").append(row(["Total", "", F.formatBRL(r.somaItens), ""], "order-total"));
+    const retirados = [...r.itensInternet, ...(r.descontoInternet ? [{ nome: F.ITEM_DESCONTO_INTERNET, qtd: null, valor: r.descontoInternet }] : []), ...r.servicosObrigatorios];
+    retirados.forEach(i => $("faturaRet").append(row([i.nome, i.qtd === null ? "" : String(i.qtd), F.formatBRL(i.valor)])));
+    $("faturaRetTotal").textContent = `· ${F.formatBRL(r.internetLiquida + r.totalServicosObrigatorios)}`;
 
-    const alertasMeses = renderHistorico();
-    const alertas = [...r.alertas, ...alertasMeses];
+    const alertas = renderHistorico();
     $("faturaAlertas").hidden = !alertas.length;
     alertas.forEach(a => $("faturaAlertas").append(Object.assign(document.createElement("div"), { textContent: a })));
 

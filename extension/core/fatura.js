@@ -202,6 +202,18 @@
     const baseSemInternet = total === null ? null : round2(total - internetLiquida);
     const valorReal = baseSemInternet === null ? null : round2(baseSemInternet - servicos.soma);
 
+    // O que o cliente contratou além do modelo fixo: tudo com valor, exceto internet 10GB/Box,
+    // o desconto da internet e os serviços obrigatórios.
+    const fora = new Set([...ITENS_INTERNET, ITEM_DESCONTO_INTERNET, ...obrigatorios].map(norm));
+    const contratados = itens
+      .filter(i => i.valor && !fora.has(norm(i.nome)))
+      .map(i => ({ ...i, tipo: classificarItem(i) === "plano_voz" ? "Plano" : "Serviço" }))
+      .sort((a, b) => (a.tipo === b.tipo ? b.valor - a.valor : a.tipo === "Plano" ? -1 : 1));
+    const totalContratados = round2(contratados.reduce((acc, i) => acc + i.valor, 0));
+    if (valorReal !== null && Math.abs(totalContratados - valorReal) > 0.05) {
+      avisos.push(`A soma dos contratados (${formatBRL(totalContratados)}) difere do valor real (${formatBRL(valorReal)}). Confira itens com valor que a extensão não reconheceu.`);
+    }
+
     return {
       mes: fatura?.mes ?? null,
       total,
@@ -217,6 +229,8 @@
       grupos: agruparItens(itens),
       descontos,
       totalSemDesconto,
+      contratados,
+      totalContratados,
       alertas,
       avisos
     };
