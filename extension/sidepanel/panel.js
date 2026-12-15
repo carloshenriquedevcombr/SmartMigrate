@@ -184,4 +184,4 @@ $("capture").addEventListener("click", capture);
 chrome.runtime.onMessage.addListener(message => {
   if (message?.type === "NEXUS_POPUP_CAPTURE") render(message.data);
 });
-capture();
+globalThis.NexusMigracaoCapture = capture;

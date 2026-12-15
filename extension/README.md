@@ -97,3 +97,19 @@ Quando o percentual indicar UP mas a bandeira não for detectada no plano de des
 - M7–M14: UPGRADE quando crescimento >10%; caso contrário, FORA DO MAILING.
 - M15+: DOWNGRADE quando negativo; PADRÃO de 0% a 4,99%; UPGRADE a partir de 5%.
 - Depois da classificação, agrupa por tipo, DDD e Plano Para.
+
+
+## Versão 0.8.0 — aba Fatura (Portal Info B2B)
+
+- Nova aba **Fatura** no painel. Abre sozinha quando a aba ativa é `https://www.portalinfob2b.com.br/` (Visão Cliente › Visão 360).
+- Lê a seção **Fatura Móvel** do Mês Referência escolhido e recalcula a cada troca de mês.
+- Cálculo:
+  - Internet líquida = (INTERNET MOVEL 10GB EMP 4G + INTERNET BOX 100GB EMP 4G) − |DESC 24 MESES INTERNET R$ 100|
+  - Fatura sem internet = Total − Internet líquida
+  - **Valor real** = Fatura sem internet − serviços obrigatórios
+- Serviços obrigatórios (nome exato): Vivo News, Vivo News Light, Serviço Gestão Dados Empresas, Serviço Gestão Voz Empresas, Skeelo V5, Skeelo V2, Vivo Gestão Dispositivo Standard, Vivo Gestão Dispositivo Start, Volte Wifi. A lista fica em `core/fatura.js` (`SERVICOS_OBRIGATORIOS`).
+- Tabela **Meses analisados** compara os meses lidos do mesmo CNPJ (só em memória; some ao fechar o painel).
+- Aviso quando a soma dos itens não bate com o Total, ou quando falta internet/desconto no mês.
+- Somente leitura: não troca o mês, não clica no portal, não envia dados para fora.
+- Testes: `node --test extension/tests/*.test.js` (agosto R$ 391,66; setembro R$ 156,52; outubro R$ 391,66).
+- A aba Migração e as regras de faixa não mudaram.
