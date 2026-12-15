@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nexus SmartMigrate</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="brand">NEXUS <b>SMARTMIGRATE</b></div><div class="sub">Leitura do popup de migração</div></header>
+<main>
+  <div class="status" id="status">Aguardando o popup do Simplifique…</div>
+  <section id="licenseGate" class="license-gate" hidden><h2>Ativação do Nexus</h2><label for="licenseKey">Chave de licença</label><input id="licenseKey" type="password" autocomplete="off" placeholder="NXS-XXXX-XXXX-XXXX"><button id="activateLicense" type="button">Ativar licença</button><small id="licenseStatus">Ative sua assinatura para liberar a análise.</small></section>
+  <button id="capture">Capturar popup agora</button>
+  <section>
+    <h2>Análise de Migração</h2>
+    <div id="analysis" class="grid"><p class="muted">Nenhum dado capturado.</p></div>
+  </section>
+  <section>
+    <h2>Resumo por faixa</h2>
+    <div id="groups" class="grid"></div>
+  </section>
+  <section>
+    <h2>Resumo do pedido <span id="orderCount"></span></h2>
+    <div class="table-wrap"><table class="order-table"><thead><tr>
+      <th>Tipo</th><th>Base?</th><th>DDD</th><th>Plano</th><th>Valor</th><th>Qtd</th><th>Total</th><th>Vlr FM</th><th>Qtd FM</th><th>Total FM</th>
+    </tr></thead><tbody id="order"><tr><td colspan="10" class="muted">Aguardando captura.</td></tr></tbody><tfoot id="orderFoot"></tfoot></table></div>
+  </section>
+  <section>
+    <h2>Linhas telefônicas <span id="count"></span></h2>
+    <div class="table-wrap"><table><thead><tr><th>Número</th><th>Elegibilidade</th><th>Negociação</th><th>M Linha</th><th>Plano De</th><th>Plano Para</th><th>Fat. Atual</th><th>Fat. Para</th><th>Exceção</th></tr></thead><tbody id="lines"><tr><td colspan="9" class="muted">Aguardando captura.</td></tr></tbody></table></div>
+    <div id="pagination" class="pagination"></div>
+  </section>
+  <div id="warnings" class="warnings"></div>
+  <p class="note">O tipo (UP/PADRÃO/DOWN) vem do resultado agregado da faixa M; o agrupamento final é por tipo, DDD e Plano Para. Valores financeiros só são calculados quando o Simplifique disponibiliza Fat. Para no DOM. Linhas recolhidas sem dados acessíveis são sinalizadas. Somente leitura. Não seleciona linhas, não altera planos, não aciona download/reprocessamento nem “Concluir Migração”. Os dados permanecem no navegador.</p>
+</main>
+<script src="../license-config.js"></script><script src="license.js"></script><script src="panel.js"></script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+# Nexus SmartMigrate — Popup 0.3.0
+
+Extensão Chrome Manifest V3 focada exclusivamente no popup **Recomendação Móvel por Linhas - Lista de Telefones** do Simplifique.
+
+## Correções desta versão
+- Recuperação automática: se o content script não responder, o painel tenta injetar o leitor na aba ativa e repetir a captura.
+- Permissão `scripting` limitada pelo host permission ao domínio `book2.simplifiquevivoemp.com.br`.
+- Leitura das tabelas mais tolerante à estrutura HTML: identifica cabeçalhos em linhas `tr`, mesmo quando não estão em `thead`.
+- Captura separada de elegibilidade, negociação, plano de origem/destino, indicador UP, exceção e estado de seleção.
+- Mostra quantidade de linhas capturadas e, quando identificável, paginação.
+- Evita inicializar duas vezes o observador do content script.
+
+## Instalação / atualização
+1. Extraia o ZIP em uma pasta.
+2. Acesse `chrome://extensions`.
+3. Remova ou desative a versão anterior para evitar confusão.
+4. Ative **Modo do desenvolvedor**.
+5. Clique em **Carregar sem compactação** e selecione a pasta `nexus-smartmigrate-popup-v0.3.0`.
+6. Abra ou atualize o Simplifique em `https://book2.simplifiquevivoemp.com.br/`.
+7. Abra o popup alvo e o painel Nexus.
+8. Clique em **Capturar popup agora**.
+
+Se a extensão já estiver carregada sem compactação, use o botão de recarregar na página `chrome://extensions` e atualize a aba do Simplifique.
+
+## Segurança e limites
+- Somente leitura do DOM visível do popup.
+- Não acessa endpoints, cookies, tokens, armazenamento do CRM nem tráfego de rede.
+- Não envia dados para servidores externos.
+- Não persiste dados em `storage`.
+- Não clica em controles, não marca/desmarca caixas, não altera `ng-select`, não aciona download/reprocessamento e nunca aciona **Concluir Migração**.
+- Captura somente as linhas atualmente renderizadas/visíveis; não navega a paginação.
+- Não calcula elegibilidade comercial nem recomenda planos. As regras oficiais ainda precisam ser confirmadas e integradas separadamente.
+
+## Validação
+A versão foi construída com base no DOM/HTML fornecido e no conteúdo textual da aba consultada. Isso não substitui um teste funcional na sessão autenticada do Chrome. Valide primeiro com um cliente de teste autorizado.
+
+
+## Regras SmartMigrate 0.4.0
+O motor classifica cada linha usando **Delta Simulação**:
+- M0–M6: Manter plano atual; não alterar.
+- M7–M14: acima de 10% = UP obrigatório; a bandeira UP é conferida. Até 10% = Fora do Mailing.
+- M15–M22: >=5% = UP; 0% a 4,99% = Padrão; negativo = Fora do Mailing / não elegível.
+- M23+: >=5% = UP; 0% a 4,99% = Padrão; negativo = DOWNGRADE.
+
+Quando o percentual indicar UP mas a bandeira não for detectada no plano de destino, o resultado sinaliza conferência em vez de presumir que a bandeira está correta. O motor é consultivo e não altera o CRM.
+
+
+## Versão 0.5.0 — cálculo por faixa
+
+- Lê `Fat. Atual` e `Fat. Para` na linha de detalhe expandida de cada telefone.
+- Agrupa por M Linha: M0–M6, M7–M14 e M15+.
+- Soma os faturamentos e calcula o crescimento por faixa.
+- Não usa o Delta Simulação global para classificar linhas.
+- Linhas recolhidas ou sem valores financeiros são sinalizadas; totais incompletos não são apresentados como válidos.
+- Continua sendo uma extensão de leitura: não altera controles, planos ou dados do CRM.
+
+**Importante:** esta versão calcula e apresenta os resultados por faixa. As classificações exibidas são regras de sinal para conferência (M7–M14 positivo = UPGRADE; M15+ negativo = DOWNGRADE); regras adicionais de corte/alçada ainda precisam ser formalizadas antes de automatizar todas as situações.
+
+
+## Correção 0.5.1 — faixas de crescimento
+
+- M7–M14: crescimento acima de 10% = UPGRADE; até 10% = FORA DO MAILING.
+- M15+: crescimento negativo = DOWNGRADE; de 0% até 4,99% = PADRÃO; a partir de 5% = UPGRADE.
+
+
+## Versão 0.5.2 — identidade visual Simplifique
+
+- Interface clara com roxo, violeta, magenta e lavanda inspirados no popup do Simplifique.
+- Cabeçalho, botão, cartões, tabela, estados e avisos ajustados para a nova paleta.
+- Sem alteração na lógica de captura ou classificação.
+
+
+## Versão 0.6.0 — relatório do pedido e leitura sem expansão automática
+
+- Adiciona tabela no formato do relatório de pedido: Tipo, Base?, DDD, Plano, Valor, Qtd, Total, Vlr FM, Qtd FM e Total FM.
+- Agrupa linhas por DDD e Plano Para; totaliza Fat. Para quando disponível.
+- Mantém o resumo de faturamento por faixa.
+- Não expande linhas, não aciona botões e não altera campos do CRM.
+- Tenta ler a linha de detalhe já presente no DOM mesmo quando oculta.
+- Se o CRM remover o detalhe do DOM ao recolher a linha, sinaliza que o valor não está disponível; não inventa valores.
+- Vlr FM e Qtd FM não são calculados sem campos de origem explícitos; são exibidos como não disponíveis.
+
+
+## Versão 0.6.1 — agrupamento conforme pedido do CRM
+
+- O relatório separa os grupos por tipo de migração (MIG MOVEL UP ou MIG MOVEL PADRAO), DDD e plano de destino.
+- Linhas com selo UP são agrupadas como MIG MOVEL UP.
+- Linhas sem selo UP são agrupadas como MIG MOVEL PADRAO.
+- Quantidade e total são somados por grupo usando Fat. Para capturado por linha.
+- Mantém as cores e tons digitais do Manual da Marca Vivo.
+
+
+## Versão 0.6.2 — regra das faixas M aplicada ao pedido
+
+- A classificação do grupo (MIG MOVEL UP / MIG MOVEL PADRAO / MIG MOVEL DOWN) é derivada do resultado agregado da faixa M.
+- O selo UP do seletor de plano não determina sozinho o tipo do pedido.
+- M7–M14: UPGRADE quando crescimento >10%; caso contrário, FORA DO MAILING.
+- M15+: DOWNGRADE quando negativo; PADRÃO de 0% a 4,99%; UPGRADE a partir de 5%.
+- Depois da classificação, agrupa por tipo, DDD e Plano Para.

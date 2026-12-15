@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Nexus SmartMigrate — Análise do Popup",
+  "version": "0.7.1",
+  "description": "Nexus SmartMigrate com painel lateral responsivo e ativação por licença (homologação).",
+  "permissions": [
+    "sidePanel",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://book2.simplifiquevivoemp.com.br/*",
+    "https://licenses.example.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel/index.html"
+  },
+  "action": {
+    "default_title": "Abrir Nexus SmartMigrate"
+  }
+}
