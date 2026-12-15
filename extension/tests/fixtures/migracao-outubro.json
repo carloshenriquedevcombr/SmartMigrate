@@ -1,0 +1,13 @@
+{
+  "found": true,
+  "analiseMigracao": { "numeric": { "faturamentoAtual": 222.15, "faturamentoSimulacao": 250.0 } },
+  "tabelaTelefones": { "linhas": [
+    { "numero": "(19) 90000-0001", "tipoNegociacao": "Migração", "mLinha": "10", "planoDe": "Smart Empresas 0.5GB Mas", "planoPara": "Smart Empresas 15GB", "faturamentoAtualValor": 30.36, "faturamentoNovoValor": 35.0 },
+    { "numero": "(19) 90000-0002", "tipoNegociacao": "Migração", "mLinha": "10", "planoDe": "Smart Empresas 0.5GB Mas", "planoPara": "Smart Empresas 15GB", "faturamentoAtualValor": 30.36, "faturamentoNovoValor": 35.0 },
+    { "numero": "(19) 90000-0003", "tipoNegociacao": "Migração", "mLinha": "10", "planoDe": "Smart Empresas 0.5GB Mas", "planoPara": "Smart Empresas 15GB", "faturamentoAtualValor": 30.36, "faturamentoNovoValor": 35.0 },
+    { "numero": "(19) 90000-0004", "tipoNegociacao": "Migração", "mLinha": "10", "planoDe": "Smart Empresas 0.5GB Mas", "planoPara": "Smart Empresas 15GB", "faturamentoAtualValor": 30.36, "faturamentoNovoValor": 35.0 },
+    { "numero": "(19) 90000-0005", "tipoNegociacao": "Migração", "mLinha": "10", "planoDe": "Smart Empresas 0.5GB Mas", "planoPara": "Smart Empresas 15GB", "faturamentoAtualValor": 30.36, "faturamentoNovoValor": 35.0 },
+    { "numero": "(19) 90000-0006", "tipoNegociacao": "Migração", "mLinha": "10", "planoDe": "Smart Empresas 0.5GB Mas", "planoPara": "Smart Empresas 15GB", "faturamentoAtualValor": 30.36, "faturamentoNovoValor": 35.0 },
+    { "numero": "(19) 90000-0007", "tipoNegociacao": "Migração", "mLinha": "17", "planoDe": "Smart Empresas 6GB", "planoPara": "SMART EMPRESAS 25GB", "faturamentoAtualValor": 39.99, "faturamentoNovoValor": 40.0 }
+  ] }
+}

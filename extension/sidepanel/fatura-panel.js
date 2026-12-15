@@ -11,12 +11,13 @@
   // ---------- abas ----------
   function showTab(nome) {
     document.querySelectorAll(".tab").forEach(btn => btn.setAttribute("aria-selected", String(btn.dataset.tab === nome)));
-    $("tab-migracao").hidden = nome !== "migracao";
-    $("tab-fatura").hidden = nome !== "fatura";
+    document.querySelectorAll(".tab-panel").forEach(p => { p.hidden = p.id !== `tab-${nome}`; });
   }
+  const abaAtual = () => document.querySelector('.tab[aria-selected="true"]')?.dataset.tab;
   document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => {
     showTab(btn.dataset.tab);
     if (btn.dataset.tab === "fatura") captureFatura();
+    if (btn.dataset.tab === "abordagem") start();
   }));
 
   // ---------- render ----------
@@ -69,6 +70,10 @@
   function renderFatura(data) {
     const fatura = F.parseFaturaText(data?.texto || "");
     const r = F.calcularFatura(fatura);
+    if (fatura.encontrada) {
+      globalThis.NexusUltimaFatura = { ...r, cnpj: data?.cnpj || null };
+      document.dispatchEvent(new Event("nexus-fatura"));
+    }
 
     ["faturaResumo", "faturaContr", "faturaContrFoot", "faturaRet", "faturaWarnings", "faturaAlertas"].forEach(id => $(id).replaceChildren());
     $("faturaMes").textContent = r.mes ? `· ${r.mes}` : "";
@@ -158,9 +163,11 @@
   async function start() {
     let url = "";
     try { [{ url = "" } = {}] = await chrome.tabs.query({ active: true, currentWindow: true }); } catch {}
-    if (url.startsWith(PORTAL)) { showTab("fatura"); captureFatura(); }
-    else if (url.startsWith(SIMPLIFIQUE)) { showTab("migracao"); globalThis.NexusMigracaoCapture?.(); }
-    else if (!$("tab-migracao").hidden) globalThis.NexusMigracaoCapture?.();
+    // Na aba Abordagem, só atualiza os dados do site ativo, sem trocar de aba.
+    const fixa = abaAtual() === "abordagem";
+    if (url.startsWith(PORTAL)) { if (!fixa) showTab("fatura"); captureFatura(); }
+    else if (url.startsWith(SIMPLIFIQUE)) { if (!fixa) showTab("migracao"); globalThis.NexusMigracaoCapture?.(); }
+    else if (abaAtual() === "migracao") globalThis.NexusMigracaoCapture?.();
   }
   // license.js libera no DOMContentLoaded; espera a liberação antes da primeira leitura.
   if (globalThis.NexusLicense?.isActive()) start();

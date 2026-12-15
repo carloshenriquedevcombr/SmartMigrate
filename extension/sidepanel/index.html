@@ -9,6 +9,7 @@
 <body>
 <header><div class="brand">NEXUS <b>SMARTMIGRATE</b></div><div class="sub">Migração (Simplifique) e Fatura (Portal Info B2B)</div>
 <nav class="tabs" role="tablist">
+  <button type="button" role="tab" class="tab" id="tabBtnAbordagem" data-tab="abordagem" aria-selected="false">Abordagem</button>
   <button type="button" role="tab" class="tab" id="tabBtnMigracao" data-tab="migracao" aria-selected="true">Migração</button>
   <button type="button" role="tab" class="tab" id="tabBtnFatura" data-tab="fatura" aria-selected="false">Fatura</button>
 </nav></header>
@@ -40,6 +41,32 @@
   <p class="note">O tipo (UP/PADRÃO/DOWN) vem do resultado agregado da faixa M; o agrupamento final é por tipo, DDD e Plano Para. Valores financeiros só são calculados quando o Simplifique disponibiliza Fat. Para no DOM. Linhas recolhidas sem dados acessíveis são sinalizadas. Somente leitura. Não seleciona linhas, não altera planos, não aciona download/reprocessamento nem “Concluir Migração”. Os dados permanecem no navegador.</p>
   </div>
 
+  <div id="tab-abordagem" class="tab-panel" hidden>
+  <div class="status" id="abStatus">Capture o popup de migração no Simplifique e a fatura no Portal Info B2B. Os dados ficam juntos aqui.</div>
+  <div class="sources">
+    <div id="abFonteMig" class="source"><small>Migração (Simplifique)</small><strong>—</strong></div>
+    <div id="abFonteFat" class="source"><small>Fatura (Portal Info B2B)</small><strong>—</strong></div>
+  </div>
+  <div id="abHero" class="hero" hidden></div>
+  <section id="abLinhasSec" hidden>
+    <h2>Linhas em migração</h2>
+    <div class="table-wrap"><table class="compact-table"><thead><tr><th>Qtd</th><th>Hoje</th><th>Vai para</th><th>Internet</th><th>Por linha</th></tr></thead>
+    <tbody id="abLinhas"></tbody><tfoot id="abLinhasFoot"></tfoot></table></div>
+  </section>
+  <section id="abTextoSec" hidden>
+    <h2>Texto para o cliente</h2>
+    <textarea id="abTexto" class="pitch" readonly rows="6"></textarea>
+    <button id="abCopiar" type="button">Copiar texto</button>
+  </section>
+  <details id="abConcSec" class="retirados" hidden>
+    <summary>Conciliação com a fatura <span id="abConcResumo" class="muted-inline"></span></summary>
+    <p id="abConcTexto" class="note"></p>
+    <div class="table-wrap"><table class="compact-table"><thead><tr><th>Fica fora da migração</th><th>Qtde</th><th>Unitário</th><th>Valor</th></tr></thead>
+    <tbody id="abSobra"></tbody><tfoot id="abSobraFoot"></tfoot></table></div>
+  </details>
+  <div id="abAvisos" class="warnings" hidden></div>
+  </div>
+
   <div id="tab-fatura" class="tab-panel" hidden>
   <div class="status" id="faturaStatus">Abra o Portal Info B2B › Visão Cliente › Visão 360 e escolha o Mês Referência.</div>
   <button id="captureFatura" type="button">Ler fatura agora</button>
@@ -67,6 +94,6 @@
   <p class="note">Contratado = Total da fatura − (INTERNET MOVEL 10GB EMP 4G + INTERNET BOX 100GB EMP 4G − DESC 24 MESES INTERNET R$ 100) − serviços obrigatórios (Vivo News, Vivo News Light, Serviço Gestão Dados Empresas, Serviço Gestão Voz Empresas, Skeelo V5, Skeelo V2, Vivo Gestão Dispositivo Standard, Vivo Gestão Dispositivo Start, Volte Wifi). Itens de R$ 0,00 (uso, gratuidades, estrutura) não entram. Somente leitura: não troca o mês, não clica no portal e os dados ficam só neste painel.</p>
   </div>
 </main>
-<script src="../license-config.js"></script><script src="license.js"></script><script src="panel.js"></script><script src="../core/fatura.js"></script><script src="fatura-panel.js"></script>
+<script src="../license-config.js"></script><script src="license.js"></script><script src="panel.js"></script><script src="../core/fatura.js"></script><script src="fatura-panel.js"></script><script src="../core/abordagem.js"></script><script src="abordagem-panel.js"></script>
 </body>
 </html>

@@ -13,6 +13,8 @@ function metric(label, value) {
 }
 function render(data) {
   latest = data;
+  globalThis.NexusUltimaMigracao = data;
+  document.dispatchEvent(new Event("nexus-migracao"));
   $("analysis").replaceChildren();
   $("groups").replaceChildren();
   $("order").replaceChildren();

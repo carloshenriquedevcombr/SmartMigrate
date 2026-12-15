@@ -127,3 +127,12 @@ Quando o percentual indicar UP mas a bandeira não for detectada no plano de des
 - A aba Fatura passa a mostrar **só os planos e serviços contratados além do modelo**: tira INTERNET MOVEL 10GB EMP 4G, INTERNET BOX 100GB EMP 4G, o DESC 24 MESES e os serviços obrigatórios. Itens de R$ 0,00 não entram.
 - Lista separada em Plano (SMART EMPRESAS) e Serviço, com quantidade e valor. A soma é o valor real da fatura (agosto: 11 itens, R$ 391,66).
 - O que foi retirado fica num bloco recolhido. A composição por grupo e o alerta de desconto (0.8.1) saíram da tela.
+
+## Versão 0.9.0 — aba Abordagem
+
+- Nova aba **Abordagem**, que junta a migração capturada no Simplifique com a fatura lida no Portal Info B2B (os dois ficam guardados no painel enquanto ele está aberto; trocar de site não troca de aba).
+- Mostra, em cartões: fatura móvel hoje → depois (Total − Fat. Atual das linhas migradas + Fat. Para), internet total do cliente hoje → depois (GB pelo nome dos planos: Smart + Internet 10GB + Box) e o resumo das linhas em migração.
+- Tabela simples das linhas: quantidade, plano de → para, GB e valor por linha.
+- **Texto para o cliente** pronto, com botão Copiar.
+- **Conciliação** recolhida: para cada linha migrada, separa da fatura o plano (Plano De), as Gestões Dados/Voz Empresas e o Skeelo/News que mais se aproxima da Fat. Atual da linha; lista o que fica fora da migração.
+- Exemplo (outubro): fatura R$ 642,67 → R$ 670,52 (+R$ 27,85); internet 162,5 GB → 268,5 GB; linhas migradas 9 GB → 115 GB; sobra R$ 243,64.

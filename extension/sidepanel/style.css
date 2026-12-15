@@ -290,3 +290,20 @@ tbody tr.row-outlier td { color: var(--warning); font-style: italic; }
 tbody tr.row-plano td:first-child { color: var(--vivo-purple); font-weight: 700; }
 .retirados { margin-top: 14px; }
 .retirados summary { cursor: pointer; color: var(--vivo-purple); font-weight: 700; font-size: 12px; margin-bottom: 8px; }
+
+/* Aba Abordagem (0.9.0) */
+.sources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+.source { background: #fff; border: 1px dashed var(--line); border-radius: 5px; padding: 6px 8px; font-size: 11px; }
+.source small { display: block; color: var(--muted); font-size: 10px; }
+.source strong { display: block; color: var(--muted); font-weight: 700; overflow-wrap: anywhere; }
+.source.ok { border-style: solid; border-color: var(--vivo-green); }
+.source.ok strong { color: var(--vivo-green); }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 4px; }
+.hero-card { background: #fff; border: 1px solid var(--line-soft); border-left: 5px solid var(--vivo-pink); border-radius: 6px; padding: 10px 12px; }
+.hero-card small { display: block; color: var(--muted); font-size: 11px; }
+.hero-card .big { display: block; font-size: 18px; font-weight: 800; color: var(--vivo-purple-support); margin-top: 3px; }
+.hero-card .big b { color: var(--vivo-pink); }
+.hero-card .delta { display: block; font-size: 12px; color: var(--vivo-green); font-weight: 700; margin-top: 2px; }
+.hero-card .delta.neg { color: #cd1e5a; }
+.pitch { width: 100%; min-height: 110px; resize: vertical; font: inherit; font-size: 12px; padding: 9px; border: 1px solid var(--line); border-radius: 5px; background: #fff; margin-bottom: 8px; }
+#abLinhasSec th, #abLinhasSec td { white-space: normal; }

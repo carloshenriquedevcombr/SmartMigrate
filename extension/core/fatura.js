@@ -229,6 +229,7 @@
       grupos: agruparItens(itens),
       descontos,
       totalSemDesconto,
+      itens,
       contratados,
       totalContratados,
       alertas,
