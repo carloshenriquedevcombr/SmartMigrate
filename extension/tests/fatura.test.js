@@ -51,3 +51,25 @@ test("parseMoney", () => {
   assert.equal(F.parseMoney("R$ -5,10"), -5.1);
   assert.equal(F.parseMoney("sem valor"), null);
 });
+
+test("grupos somam o Total e batem com a análise de outubro", () => {
+  const r = F.calcularFatura(F.parseFaturaText(ler("outubro.txt")));
+  const g = Object.fromEntries(r.grupos.map(x => [x.id, x.valor]));
+  assert.deepEqual(g, { desconto: -200, plano_voz: 268.76, plano_dados: 376.88, gestao: 73.82, sva: 123.21, uso: 0 });
+  assert.equal(Math.round(r.grupos.reduce((s, x) => s + x.valor, 0) * 100) / 100, r.total);
+});
+
+test("alerta de desconto com prazo e fatura sem desconto", () => {
+  const r = F.calcularFatura(F.parseFaturaText(ler("agosto.txt")));
+  assert.deepEqual(r.descontos, [{ nome: "DESC 24 MESES INTERNET R$ 100", valor: -200, meses: 24 }]);
+  assert.equal(r.totalSemDesconto, 842.67);
+  assert.equal(r.alertas.length, 1);
+});
+
+test("setembro sai como mês fora do padrão (pró-rata)", () => {
+  const rs = ["agosto.txt", "setembro.txt", "outubro.txt"].map(a => F.calcularFatura(F.parseFaturaText(ler(a))));
+  const fora = F.mesesForaDoPadrao(rs);
+  assert.equal(fora.length, 1);
+  assert.equal(fora[0].mes, "Setembro");
+  assert.equal(fora[0].variacaoPct, -65.43);
+});

@@ -113,3 +113,11 @@ Quando o percentual indicar UP mas a bandeira não for detectada no plano de des
 - Somente leitura: não troca o mês, não clica no portal, não envia dados para fora.
 - Testes: `node --test extension/tests/*.test.js` (agosto R$ 391,66; setembro R$ 156,52; outubro R$ 391,66).
 - A aba Migração e as regras de faixa não mudaram.
+
+## Versão 0.8.1 — composição e alertas da Fatura
+
+- **Composição da fatura**: itens agrupados em Descontos, Planos de voz (Smart), Planos de dados (Internet), Serviços de gestão, SVA (Skeelo, News, Gestão Dispositivo) e Uso/gratuidades, com valor e % do Total. Item com valor fora desses grupos aparece em "Outros".
+- **Alerta de desconto com prazo** (ex.: DESC 24 MESES): mostra quanto a fatura fica sem o desconto (agosto: R$ 842,67). O portal não mostra quando o desconto começou.
+- **Mês fora do padrão**: na tabela de meses, o mês com Total mais de 30% longe da mediana é destacado como possível pró-rata (setembro: −65,43%).
+- Nova coluna "Sem desconto" em Meses analisados.
+- O Valor real e as regras de faixa não mudaram.

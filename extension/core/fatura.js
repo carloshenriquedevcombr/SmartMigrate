@@ -38,6 +38,45 @@
     "VOLTE WIFI"
   ];
 
+  // Grupos informativos (análise do Carlos, 15/12/2026). A ordem importa: a primeira regra que casa vence.
+  const GRUPOS = [
+    { id: "desconto", rotulo: "Descontos", teste: n => /^DESC\b/.test(n) },
+    { id: "plano_voz", rotulo: "Planos de voz (Smart)", teste: n => /^SMART EMPRESAS/.test(n) },
+    { id: "plano_dados", rotulo: "Planos de dados (Internet)", teste: n => /^INTERNET (MOVEL|BOX) \d+GB/.test(n) },
+    { id: "gestao", rotulo: "Serviços de gestão", teste: n => /^SERVICO GESTAO/.test(n) },
+    { id: "sva", rotulo: "SVA (Skeelo, News, Gestão Dispositivo)", teste: n => /^(SKEELO|VIVO NEWS|VIVO GESTAO DISPOSITIVO)/.test(n) },
+    { id: "uso", rotulo: "Uso e gratuidades", teste: () => true }
+  ];
+
+  function classificarItem(item) {
+    const n = norm(item.nome);
+    const grupo = GRUPOS.find(g => g.teste(n));
+    if (grupo.id === "uso" && item.valor) return "outros";
+    return grupo.id;
+  }
+
+  function agruparItens(itens) {
+    const grupos = GRUPOS.map(g => ({ id: g.id, rotulo: g.rotulo, qtd: 0, valor: 0, itens: [] }));
+    grupos.push({ id: "outros", rotulo: "Outros itens com valor", qtd: 0, valor: 0, itens: [] });
+    for (const item of itens) {
+      const g = grupos.find(x => x.id === classificarItem(item));
+      g.itens.push(item);
+      g.qtd += item.qtd || 0;
+      g.valor = round2(g.valor + (item.valor || 0));
+    }
+    return grupos.filter(g => g.itens.length);
+  }
+
+  // Prazo do desconto ("DESC 24 MESES ...") — o portal não mostra quando começou.
+  function descontosComPrazo(itens) {
+    return itens
+      .filter(i => /^DESC\b/.test(norm(i.nome)) && i.valor)
+      .map(i => {
+        const m = norm(i.nome).match(/(\d+)\s*MES(ES)?/);
+        return { nome: i.nome, valor: i.valor, meses: m ? Number(m[1]) : null };
+      });
+  }
+
   const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 
   // "R$ 642,67" → 642.67 ; "-R$ 200,00" → -200 ; "R$ 1.507,48" → 1507.48
@@ -152,6 +191,14 @@
       avisos.push(`A soma dos itens (${formatBRL(somaItens)}) difere do Total da fatura (${formatBRL(total)}). Confira se todos os itens foram lidos.`);
     }
 
+    const descontos = descontosComPrazo(itens);
+    const totalDescontos = round2(descontos.reduce((acc, d) => acc + d.valor, 0));
+    const totalSemDesconto = total === null ? null : round2(total - totalDescontos);
+    const alertas = [];
+    descontos.forEach(d => alertas.push(
+      `Desconto com prazo: "${d.nome}" (${formatBRL(d.valor)}${d.meses ? `, ${d.meses} meses` : ""}). Quando acabar, a fatura vai a ${formatBRL(totalSemDesconto)} sem mudar de plano. O portal não mostra quando o desconto começou.`
+    ));
+
     const baseSemInternet = total === null ? null : round2(total - internetLiquida);
     const valorReal = baseSemInternet === null ? null : round2(baseSemInternet - servicos.soma);
 
@@ -167,8 +214,27 @@
       totalServicosObrigatorios: servicos.soma,
       valorReal,
       somaItens,
+      grupos: agruparItens(itens),
+      descontos,
+      totalSemDesconto,
+      alertas,
       avisos
     };
+  }
+
+  /*
+   * Compara os meses lidos do mesmo cliente. Um mês com Total muito abaixo da mediana
+   * costuma ser fatura proporcional (pró-rata), como setembro no exemplo (≈ 40% de agosto).
+   */
+  function mesesForaDoPadrao(resultados, limite = 0.3) {
+    const totais = resultados.map(r => r.total).filter(v => v !== null && v !== undefined).sort((a, b) => a - b);
+    if (totais.length < 2) return [];
+    const meio = Math.floor(totais.length / 2);
+    const mediana = totais.length % 2 ? totais[meio] : (totais[meio - 1] + totais[meio]) / 2;
+    if (!mediana) return [];
+    return resultados
+      .filter(r => r.total !== null && Math.abs(r.total - mediana) / mediana > limite)
+      .map(r => ({ mes: r.mes, total: r.total, mediana: round2(mediana), variacaoPct: round2((r.total / mediana - 1) * 100) }));
   }
 
   function formatBRL(value) {
@@ -177,7 +243,7 @@
   }
 
   const api = {
-    parseMoney, parseFaturaText, calcularFatura, formatBRL,
+    parseMoney, parseFaturaText, calcularFatura, formatBRL, classificarItem, agruparItens, mesesForaDoPadrao,
     SERVICOS_OBRIGATORIOS, ITENS_INTERNET, ITEM_DESCONTO_INTERNET, MESES_EXIBICAO
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

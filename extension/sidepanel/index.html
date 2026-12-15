@@ -47,6 +47,12 @@
     <h2>Valor real da fatura <span id="faturaMes" class="muted-inline"></span></h2>
     <div id="faturaResumo" class="grid"><p class="muted">Nenhuma fatura lida.</p></div>
   </section>
+  <div id="faturaAlertas" class="alerts" hidden></div>
+  <section>
+    <h2>Composição da fatura</h2>
+    <div class="table-wrap"><table class="compact-table"><thead><tr><th>Grupo</th><th>Qtde</th><th>Valor</th><th>%</th></tr></thead>
+    <tbody id="faturaGrupos"><tr><td colspan="4" class="muted">Aguardando leitura.</td></tr></tbody></table></div>
+  </section>
   <section>
     <h2>Serviços obrigatórios retirados <span id="faturaObrigCount" class="muted-inline"></span></h2>
     <div class="table-wrap"><table class="compact-table"><thead><tr><th>Serviço</th><th>Qtde</th><th>Valor</th></tr></thead>
@@ -54,8 +60,8 @@
   </section>
   <section>
     <h2>Meses analisados <span id="faturaHistCliente" class="muted-inline"></span></h2>
-    <div class="table-wrap"><table class="compact-table"><thead><tr><th>Mês</th><th>Total</th><th>Internet líquida</th><th>Obrigatórios</th><th>Valor real</th></tr></thead>
-    <tbody id="faturaHist"><tr><td colspan="5" class="muted">Troque o Mês Referência no portal para comparar meses.</td></tr></tbody></table></div>
+    <div class="table-wrap"><table class="compact-table"><thead><tr><th>Mês</th><th>Total</th><th>Sem desconto</th><th>Internet líquida</th><th>Obrigatórios</th><th>Valor real</th></tr></thead>
+    <tbody id="faturaHist"><tr><td colspan="6" class="muted">Troque o Mês Referência no portal para comparar meses.</td></tr></tbody></table></div>
   </section>
   <div id="faturaWarnings" class="warnings" hidden></div>
   <p class="note">Cálculo: Valor real = Total − ((INTERNET MOVEL 10GB EMP 4G + INTERNET BOX 100GB EMP 4G) − DESC 24 MESES INTERNET R$ 100) − serviços obrigatórios. O desconto aparece negativo no portal; o cálculo usa o valor absoluto. Serviços obrigatórios: Vivo News, Vivo News Light, Serviço Gestão Dados Empresas, Serviço Gestão Voz Empresas, Skeelo V5, Skeelo V2, Vivo Gestão Dispositivo Standard, Vivo Gestão Dispositivo Start e Volte Wifi. Somente leitura: não troca o mês, não clica no portal e os dados ficam só neste painel (somem ao fechar).</p>

@@ -57,10 +57,13 @@
     const ordem = F.MESES_EXIBICAO;
     const itens = [...historico.meses.values()].sort((a, b) => ordem.indexOf(a.mes) - ordem.indexOf(b.mes));
     if (!itens.length) {
-      body.append(emptyRow(5, "Troque o Mês Referência no portal para comparar meses."));
-      return;
+      body.append(emptyRow(6, "Troque o Mês Referência no portal para comparar meses."));
+      return [];
     }
-    itens.forEach(r => body.append(row([r.mes, F.formatBRL(r.total), F.formatBRL(r.internetLiquida), F.formatBRL(r.totalServicosObrigatorios), F.formatBRL(r.valorReal)])));
+    const fora = new Map(F.mesesForaDoPadrao(itens).map(f => [f.mes, f]));
+    itens.forEach(r => body.append(row([r.mes, F.formatBRL(r.total), F.formatBRL(r.totalSemDesconto), F.formatBRL(r.internetLiquida), F.formatBRL(r.totalServicosObrigatorios), F.formatBRL(r.valorReal)], fora.has(r.mes) ? "row-outlier" : "")));
+    return [...fora.values()].map(f =>
+      `${f.mes} está ${Math.abs(f.variacaoPct).toLocaleString("pt-BR")}% ${f.variacaoPct < 0 ? "abaixo" : "acima"} da mediana dos meses lidos (${F.formatBRL(f.mediana)}). Pode ser fatura proporcional (pró-rata); evite usar esse mês como base.`);
   }
 
   function renderFatura(data) {
@@ -71,6 +74,8 @@
     $("faturaObrig").replaceChildren();
     $("faturaObrigFoot").replaceChildren();
     $("faturaWarnings").replaceChildren();
+    $("faturaAlertas").replaceChildren();
+    $("faturaGrupos").replaceChildren();
     $("faturaMes").textContent = r.mes ? `· ${r.mes}` : "";
     $("faturaObrigCount").textContent = "";
 
@@ -78,6 +83,9 @@
       $("faturaStatus").textContent = fatura.avisos[0];
       $("faturaResumo").append(Object.assign(document.createElement("p"), { className: "muted", textContent: "Nenhuma fatura lida." }));
       $("faturaObrig").append(emptyRow(3, "Aguardando leitura."));
+      $("faturaGrupos").append(emptyRow(4, "Aguardando leitura."));
+      $("faturaAlertas").hidden = true;
+      $("faturaWarnings").hidden = true;
       return;
     }
 
@@ -105,7 +113,16 @@
       $("faturaObrigFoot").append(row(["Total", "", F.formatBRL(r.totalServicosObrigatorios)], "order-total"));
     }
 
-    renderHistorico();
+    r.grupos.forEach(g => {
+      const pct = r.total ? `${(g.valor / r.total * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%` : "—";
+      $("faturaGrupos").append(row([g.rotulo, String(g.qtd), F.formatBRL(g.valor), pct]));
+    });
+    $("faturaGrupos").append(row(["Total", "", F.formatBRL(r.somaItens), ""], "order-total"));
+
+    const alertasMeses = renderHistorico();
+    const alertas = [...r.alertas, ...alertasMeses];
+    $("faturaAlertas").hidden = !alertas.length;
+    alertas.forEach(a => $("faturaAlertas").append(Object.assign(document.createElement("div"), { textContent: a })));
 
     $("faturaWarnings").hidden = !r.avisos.length;
     r.avisos.forEach(a => $("faturaWarnings").append(Object.assign(document.createElement("div"), { textContent: a })));

@@ -273,3 +273,17 @@ tfoot td, .order-total td {
 .muted-inline { color: var(--muted); font-weight: 400; }
 .compact-table { min-width: 0; }
 @media (max-width: 420px) { .compact-table { min-width: 0; } }
+.alerts {
+  margin-top: 12px;
+  padding: 8px 10px;
+  font-size: 11px;
+  color: var(--vivo-purple-support);
+  background: #f6effa;
+  border: 1px solid #dcc6ea;
+  border-left: 4px solid var(--vivo-pink);
+  border-radius: 5px;
+  overflow-wrap: anywhere;
+}
+.alerts div { margin: 4px 0; }
+.alerts[hidden] { display: none; }
+tbody tr.row-outlier td { color: var(--warning); font-style: italic; }
